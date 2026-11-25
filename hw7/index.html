@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Homework 7 – Modes of convergence; Bayes’ theorem</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Homework 7 – Modes of convergence; conditional probability and Bayes’ theorem</h1>
+
+  <!-- ===================== PART A ===================== -->
+  <h2>Part A – Modes of convergence in probability theory</h2>
+
+  <h3>A.1 The four modes (X<sub>n</sub> → X)</h3>
+  <div class="scroll"><table>
+    <tr><th>mode</th><th>definition</th><th>idea</th></tr>
+    <tr><td>Almost sure (a.s.)</td><td>P( lim X<sub>n</sub> = X ) = 1</td><td>for almost every outcome ω the <i>sequence of numbers</i> X<sub>n</sub>(ω) converges to X(ω): convergence along each single realization</td></tr>
+    <tr><td>In probability</td><td>for every ε &gt; 0, P(|X<sub>n</sub> − X| &gt; ε) → 0</td><td>the probability of a deviation larger than ε vanishes, but at each n the deviating outcomes may be different ones</td></tr>
+    <tr><td>Mean square (L²)</td><td>E|X<sub>n</sub> − X|² → 0</td><td>the average squared distance vanishes (also controls bias and variance of estimators)</td></tr>
+    <tr><td>In distribution</td><td>F<sub>n</sub>(x) → F(x) at every continuity point x of F</td><td>only the <i>laws</i> get close; X<sub>n</sub> and X need not even be defined on the same space or be close as random variables</td></tr>
+  </table></div>
+  <p><b>Implications.</b> a.s. ⇒ in probability; L² ⇒ in probability (Chebyshev: P(|X<sub>n</sub>−X|&gt;ε) ≤ E|X<sub>n</sub>−X|²/ε²); in probability ⇒ in distribution.
+    Conversely, convergence in distribution to a <i>constant</i> implies convergence in probability, and convergence in probability implies a.s. convergence along a subsequence. a.s. and L² do not imply each other
+    (a.s. + domination by an integrable variable gives convergence in mean). None of the other reverse implications holds in general; here are counterexamples with demonstrations.</p>
+
+  <h3>A.2 Counterexamples</h3>
+  <div class="card">
+    <p><b>(1) In probability but not a.s. (“typewriter” sequence).</b> On Ω = [0,1] with ω uniform, list the intervals [0,1]; [0,½], [½,1]; [0,⅓], [⅓,⅔], [⅔,1]; … and let X<sub>n</sub> be the indicator of the n-th interval.
+      Then P(X<sub>n</sub> = 1) = 1/k → 0 (k = the block), so X<sub>n</sub> → 0 in probability (and in L²). But every ω falls in one interval of every block, so X<sub>n</sub>(ω) = 1 infinitely often and the sequence never converges to 0 for any ω.</p>
+    <div class="row"><label>ω <input id="omega" type="number" min="0" max="0.999" step="0.01" value="0.37" style="width:80px"></label><button id="goA">Recompute all demos of Part A</button></div>
+    <div class="scroll"><table id="tType"></table></div>
+    <p><b>(2) A.s. (hence in probability) but not in L².</b> Let U be uniform on (0,1) and X<sub>n</sub> = n·1{U &lt; 1/n²}. Since U &gt; 0, X<sub>n</sub> = 0 for all n &gt; 1/√U: X<sub>n</sub> → 0 a.s. But E[X<sub>n</sub>²] = n²·(1/n²) = 1 for every n: rare, huge values keep the second moment from vanishing (note E|X<sub>n</sub>| = 1/n → 0, so it does converge in L¹).</p>
+    <div class="scroll"><table id="tAS"></table></div>
+    <div class="scroll"><table id="tAS2"></table></div>
+    <p class="mut">The simulated second moments are noisy because the event has tiny probability, which is exactly the point.</p>
+    <p><b>(3) In distribution but not in probability.</b> Let X ~ N(0,1) and X<sub>n</sub> = −X. Every X<sub>n</sub> has the law N(0,1), so X<sub>n</sub> → X in distribution, but |X<sub>n</sub> − X| = 2|X| does not go to 0. The same happens for any sequence of independent N(0,1) variables.</p>
+  </div>
+
+  <h3>A.3 Their roles in the LLN, the CLT and other results</h3>
+  <ul>
+    <li><b>Weak LLN</b>: S<sub>n</sub>/n → μ <i>in probability</i> (Khinchin: finite mean is enough; with finite variance it follows from Chebyshev). With finite variance it also holds in <b>L²</b>, since E|S<sub>n</sub>/n − μ|² = σ²/n → 0.</li>
+    <li><b>Strong LLN</b> (Kolmogorov): S<sub>n</sub>/n → μ <i>almost surely</i> when E|X| &lt; ∞. It speaks about one infinite sequence of experiments: the empirical frequency of an event converges to its probability for almost every sequence.
+      It justifies the frequentist interpretation of probability, Monte Carlo methods and strong consistency of estimators (also the Glivenko–Cantelli theorem on the empirical distribution function).</li>
+    <li><b>CLT</b>: Z<sub>n</sub> = (S<sub>n</sub> − nμ)/(σ√n) → N(0,1) <i>in distribution</i>, and only in distribution: Z<sub>n</sub>(ω) does not settle to a value along a single sequence (see the plot below), while the shape of its law does converge.</li>
+    <li><b>Other results</b>: consistency of an estimator is convergence in probability (a.s. for strong consistency), and mean squared error → 0 is L² convergence (MSE = bias² + variance); the continuous mapping theorem, <b>Slutsky’s theorem</b> and the <b>delta method</b> combine convergence in probability and in distribution
+      (for example, replacing σ by its estimate s keeps the asymptotic N(0,1) of the t-statistic); the χ² goodness-of-fit and independence tests, and the asymptotic normality of the maximum likelihood estimator, are convergences in distribution.</li>
+  </ul>
+
+  <h3>A.4 Why √n? Additivity of variance and the role of independence</h3>
+  <div class="card">
+    <p>For any variables Var(S<sub>n</sub>) = Σ Var(X<sub>i</sub>) + 2 Σ<sub>i&lt;j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>). If the X<sub>i</sub> are independent (uncorrelated is enough) the covariances vanish and
+      <b>variance is additive</b>: Var(S<sub>n</sub>) = nσ². It is the <i>variance</i> that adds up, not the standard deviation, so the standard deviation of the sum grows only like σ√n and not like nσ: independent random errors partially cancel.
+      Hence three scalings behave in three ways: S<sub>n</sub> has variance nσ² → ∞; S<sub>n</sub>/n has variance σ²/n → 0 (the limit is degenerate, a constant: the LLN); S<sub>n</sub>/√n has constant variance σ², which is the only scaling giving a
+      non-degenerate limit (the CLT).</p>
+    <p><b>In statistical inference.</b> The standard error of the mean is σ/√n: to halve the error we need four times the data. Confidence intervals x̄ ± z·s/√n, the z and t statistics √n(x̄ − μ<sub>0</sub>)/s, power and sample-size formulas n = (zσ/E)²
+      and the statement “√n(θ̂ − θ) → N(0, I(θ)<sup>−1</sup>)” for the maximum likelihood estimator all contain √n for this reason (estimators are “√n-consistent”).</p>
+    <p><b>Independence matters.</b> If the variables are equicorrelated with correlation ρ &gt; 0, Var(S<sub>n</sub>) = nσ²(1 + (n−1)ρ) ≈ ρσ²n²: the standard deviation grows like n, Var(S<sub>n</sub>/n) → ρσ² ≠ 0, so S<sub>n</sub>/n does not converge to μ but to a random limit, and S<sub>n</sub>/√n has a variance that grows with n.
+      With weak dependence (correlations that die out quickly, as in many time series) the √n scaling survives but with an inflated variance (the “long-run variance”, effective sample size n/(1 + 2Σρ<sub>k</sub>)); with long memory other rates appear.</p>
+    <div class="row">
+      <label>n values (up to 6, each ≤ 20000) <input id="ns" value="10, 100, 1000, 10000" size="24"></label>
+      <label>ρ (correlated case) <input id="rho" type="number" min="0.01" max="0.9" step="0.01" value="0.2" style="width:70px"></label>
+    </div>
+    <div class="scroll"><table id="tVar"></table></div>
+    <p class="mut">1500 simulated paths, increments uniform with mean 0 and variance 1; the “correlated” case uses X<sub>i</sub> = √ρ·Z + √(1−ρ)·ε<sub>i</sub> with a common Z. Empirical value (theory); differences of a few percent are sampling noise.</p>
+    <div class="grid" id="plots"></div>
+    <p class="mut">Five simulated paths. Left: S<sub>k</sub>/k converges to 0 along every path (a.s., LLN). Middle: S<sub>k</sub>/√k keeps wandering in a band forever: no pointwise limit, only the <i>distribution</i> at fixed k is N(0,1). Right: with correlation S<sub>k</sub>/k converges, but to a different random value for each path.</p>
+  </div>
+
+  <!-- ===================== PART B ===================== -->
+  <h2>Part B – Conditional probability, Bayes’ theorem and statistical inference</h2>
+
+  <h3>B.1 Conditional probability and Bayes’ theorem</h3>
+  <div class="card">
+    <p>P(A | B) = P(A ∩ B)/P(B), for P(B) &gt; 0: the probability of A when the sample space is restricted to B. It gives the multiplication rule P(A ∩ B) = P(A | B)P(B), the law of total probability
+      P(B) = Σ P(B | A<sub>i</sub>)P(A<sub>i</sub>) (for a partition A<sub>i</sub>), and independence is exactly P(A | B) = P(A). In statistics conditional distributions are everywhere: conditional frequencies in a contingency table,
+      the regression function E[Y | X], and the likelihood p(data | θ). Note that in general P(A | B) ≠ P(B | A).</p>
+    <p><b>Bayes’ theorem</b> reverses the conditioning: P(A<sub>i</sub> | B) = P(B | A<sub>i</sub>)P(A<sub>i</sub>) / Σ<sub>j</sub> P(B | A<sub>j</sub>)P(A<sub>j</sub>). For a parameter θ and data x:</p>
+    <p style="text-align:center"><b>p(θ | x) = p(x | θ)·p(θ) / p(x),&nbsp;&nbsp; p(x) = ∫ p(x | θ)p(θ) dθ</b>, that is, <b>posterior ∝ likelihood × prior</b>.</p>
+  </div>
+
+  <h3>B.2 The three components</h3>
+  <ul>
+    <li><b>Prior</b> p(θ): what is believed about θ before seeing the data (earlier studies, expert knowledge, or a weakly informative / “flat” choice).</li>
+    <li><b>Likelihood</b> L(θ) = p(x | θ) as a function of θ with the data fixed: how well each value of θ explains the data. It is <i>not</i> a probability distribution of θ (it does not integrate to 1 in θ). It is the only place where the data enter, and it is also the base of maximum likelihood.</li>
+    <li><b>Posterior</b> p(θ | x): the updated distribution of θ. The normalizing constant p(x) (the “evidence”) does not depend on θ. Summaries: posterior mean, mode (MAP), credible intervals, probabilities such as P(θ &gt; θ<sub>0</sub> | x).</li>
+  </ul>
+  <p><b>Why updating is central.</b> The posterior becomes the prior for the next batch of data, so learning is sequential and coherent (the final result does not depend on how the data are split into batches).
+    It yields direct probability statements about parameters and hypotheses (a 95% credible interval does contain θ with probability 95% given the model and prior, unlike a frequentist confidence interval whose probability refers to the procedure),
+    allows the use of prior knowledge, behaves well with small samples, and feeds decisions and predictions (predictive distributions).</p>
+
+  <h3>B.3 Example 1 – alerts of an intrusion detection system (discrete Bayes)</h3>
+  <div class="card">
+    <p>A system is attacked with prior probability p; the detector raises an alert with probability “sensitivity” when there is an attack and with the “false positive rate” when there is not. What is P(attack | alert)?</p>
+    <div class="row">
+      <label>prior P(attack) % <input id="prev" type="number" step="0.1" value="1" style="width:80px"></label>
+      <label>sensitivity % <input id="sens" type="number" step="0.1" value="95" style="width:80px"></label>
+      <label>false positive rate % <input id="fpr" type="number" step="0.1" value="5" style="width:80px"></label>
+    </div>
+    <div id="diag"></div>
+    <p class="mut">With a rare event even an accurate detector produces mostly false alarms: ignoring the prior (the base rate) and confusing P(alert | attack) with P(attack | alert) is the “base-rate fallacy”.</p>
+  </div>
+
+  <h3>B.4 Example 2 – estimating a success probability (Beta–Binomial)</h3>
+  <div class="card">
+    <p>Unknown probability θ that an attack on a system succeeds; we observe k successes in n attempts. Likelihood: L(θ) ∝ θ<sup>k</sup>(1−θ)<sup>n−k</sup>. Prior: θ ~ Beta(a, b), density ∝ θ<sup>a−1</sup>(1−θ)<sup>b−1</sup>.
+      Since the Beta family is <i>conjugate</i> to the binomial likelihood, the posterior is again a Beta: <b>θ | k, n ~ Beta(a + k, b + n − k)</b>. The posterior mean (a + k)/(a + b + n) is a weighted average
+      w·(a/(a+b)) + (1−w)·(k/n) of the prior mean and the maximum likelihood estimate, with prior weight w = (a+b)/(a+b+n): the prior acts as a + b “pseudo-observations”, whose weight fades as n grows.</p>
+    <div class="row">
+      <label>prior <select id="preset"></select></label>
+      <label>a <input id="a" type="number" min="0.1" step="0.1" value="1" style="width:70px"></label>
+      <label>b <input id="b" type="number" min="0.1" step="0.1" value="1" style="width:70px"></label>
+      <label>successes k <input id="k" type="number" min="0" value="3" style="width:70px"></label>
+      <label>attempts n <input id="n" type="number" min="1" value="10" style="width:70px"></label>
+      <button id="goB">Update</button>
+    </div>
+    <div id="beta"></div>
+    <div class="scroll"><table id="betaStats"></table></div>
+    <h3>Influence of the prior on the conclusions</h3>
+    <p>Same observed proportion k/n, but 1, 10 and 100 times more data: posterior mean [95% credible interval] for four different priors.</p>
+    <div class="scroll"><table id="tInf"></table></div>
+    <p class="mut">With few data the conclusion depends strongly on the prior (an informative prior far from the data pulls the estimate towards itself and can be misleading); with a lot of data the posteriors from different priors merge and approach the likelihood (Bernstein–von Mises theorem).</p>
+  </div>
+
+  <h3>B.5 Advantages and limitations</h3>
+  <div class="card">
+    <p><b>Advantages.</b> Direct probabilities for parameters and hypotheses; explicit use of prior information; natural regularization with small samples; sequential updating; uncertainty propagated to predictions and decisions; flexible hierarchical models.</p>
+    <p><b>Limitations.</b> The prior is a modelling choice and can be subjective, so conclusions with little data must be accompanied by a sensitivity analysis over reasonable priors; a strong wrong prior can dominate the data
+      (and a prior that gives probability 0 to a value can never be updated towards it); “non-informative” priors are not unique and are not invariant under reparameterization, and improper priors need care; the evidence integral p(x) is rarely available in closed form, so beyond conjugate cases
+      one needs simulation (MCMC) or approximations; as in any approach, a wrong likelihood (model) gives wrong conclusions. In the example above, the choice of prior changes the answer for 3 successes out of 10, and hardly at all for 300 out of 1000.</p>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
