@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistics – Homework index</title>
+  <style>
+    :root {
+      --bg: #fafaf7; --fg: #1d1d1b; --card: #fff; --line: #d9d6cc; --acc: #b4440f; --mut: #6b6a63;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #17171a; --fg: #ececea; --card: #222226; --line: #3a3a40; --acc: #ff9b5e; --mut: #a4a4a0; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 Georgia, "Times New Roman", serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { font-size: 1.6rem; margin: 0.2em 0; }
+    .mut { color: var(--mut); }
+    ul { list-style: none; padding: 0; }
+    li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; }
+    a { display: block; padding: 12px 16px; color: var(--fg); text-decoration: none; }
+    a:hover { border-radius: 8px; background: var(--line); }
+    b { color: var(--acc); }
+    small { display: block; color: var(--mut); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Statistics – Homework</h1>
+  <p class="mut">Click a homework to open it.</p>
+  <ul>
+    <li><a href="hw1/"><b>Homework 1, part 1</b> – Toy elliptic curve: private key → public key<small>Scalar multiplication on y² = x³ + 7 (mod 17), animation, statistical exploration</small></a></li>
+    <li><a href="hw2/"><b>Homework 1, part 2</b> – From wallet seed to Ethereum address<small>BIP-39/32/44, secp256k1, Keccak-256, EIP-55</small></a></li>
+    <li><a href="hw3/"><b>Homework 2</b> – Toy ECC encryption, Caesar cipher and attacks<small>EC ElGamal, statistical cryptanalysis, key-space attack</small></a></li>
+    <li><a href="hw4/"><b>Homework 3</b> – Penetration process: LLN and CLT<small>Bernoulli and Rademacher trajectories, S<sub>n</sub>, S<sub>n</sub>/n, S<sub>n</sub>/√n</small></a></li>
+    <li><a href="hw5/"><b>Homework 4</b> – Welford’s recurrences; sampling mean and variance<small>Derivation, 3-line code, m hackers × n systems</small></a></li>
+    <li><a href="hw6/"><b>Homework 5</b> – Riemann vs Lebesgue integration; normal CDF<small>Numerical integration, pathological functions, erf, Liouville</small></a></li>
+    <li><a href="hw7/"><b>Homework 6</b> – Statistical independence<small>Contingency table, expected frequencies, χ² test</small></a></li>
+    <li><a href="hw8/"><b>Homework 7</b> – Modes of convergence; Bayes’ theorem<small>a.s., in probability, L², in distribution; prior, likelihood, posterior</small></a></li>
+  </ul>
+</main>
+</body>
+</html>
