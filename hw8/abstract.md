@@ -1,0 +1,1 @@
+Explore the concept of correlation, its relationship with regression, solve the regression problem to find a and b. Given any dataset of two variables, compute both regression lines, and verify that r is equal to the geometric average of the regression coefficient. Prove that independence implies uncorrelation

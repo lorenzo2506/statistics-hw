@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Homework 8 – Correlation and regression</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Homework 8 – Correlation and regression</h1>
+
+  <h2>1. Correlation</h2>
+  <div class="card">
+    <p>For two variables X and Y the <b>covariance</b> is Cov(X, Y) = E[(X − E X)(Y − E Y)] = E[XY] − E[X]E[Y]; it is positive if the two tend to be above/below their means together, negative if one is above when the other is below.
+      Its value depends on the units, so it is normalized: the <b>correlation coefficient</b> ρ = Cov(X, Y)/(σ<sub>X</sub>σ<sub>Y</sub>). On a sample (x<sub>i</sub>, y<sub>i</sub>), i = 1…n:
+      r = s<sub>xy</sub>/(s<sub>x</sub>s<sub>y</sub>), with s<sub>xy</sub> = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)/(n−1).</p>
+    <p>Properties: −1 ≤ r ≤ 1 (Cauchy–Schwarz); |r| = 1 exactly when all points lie on a line; r does not change if x and y are rescaled or shifted (changing the sign only if one slope is negative); and r measures only <b>linear</b> association:
+      r = 0 does not mean “no relation” (see the examples below). It is also symmetric in x and y, and it says nothing about causality.</p>
+  </div>
+
+  <h2>2. Regression: least squares for a and b</h2>
+  <div class="card">
+    <p><b>Problem.</b> Find the line ŷ = a + b·x that minimizes S(a, b) = Σ (y<sub>i</sub> − a − b·x<sub>i</sub>)².</p>
+    <p><b>Solution.</b> Setting the derivatives to zero (the <i>normal equations</i>):</p>
+<pre>∂S/∂a = -2 Σ (y_i - a - b x_i) = 0        ⇒   n·a + (Σx_i)·b = Σy_i
+∂S/∂b = -2 Σ x_i (y_i - a - b x_i) = 0    ⇒   (Σx_i)·a + (Σx_i²)·b = Σx_i y_i
+
+From the first:   a = ȳ - b·x̄            (the line passes through the point of the means)
+Substituting in the second and using Σ x_i(y_i - ȳ) = Σ (x_i - x̄)(y_i - ȳ):
+                  Σ (x_i - x̄)(y_i - ȳ) = b · Σ (x_i - x̄)²     ⇒   b = s_xy / s_x² = r · s_y / s_x</pre>
+    <p>S is a convex quadratic (positive definite Hessian when s<sub>x</sub> &gt; 0), so this stationary point is the minimum. Exchanging the roles of the variables gives the <b>second regression line</b>, x̂ = a′ + b′·y, with
+      <b>b′ = s<sub>xy</sub>/s<sub>y</sub>²</b> and a′ = x̄ − b′·ȳ: it minimizes the <i>horizontal</i> squared distances, so it is a different line (not the inverse of the first), though both pass through (x̄, ȳ).</p>
+  </div>
+
+  <h2>3. r is the geometric mean of the two regression coefficients</h2>
+  <div class="card">
+<pre>b · b′ = (s_xy / s_x²) · (s_xy / s_y²) = s_xy² / (s_x² s_y²) = r²
+
+⇒  |r| = √(b · b′)</pre>
+    <p>The three numbers s<sub>xy</sub>, b and b′ have the same sign (s<sub>x</sub>² and s<sub>y</sub>² are positive), and so does r. Therefore
+      <b>r = ± √(b·b′)</b> with the common sign of b and b′: r is the geometric mean of the two regression coefficients. Consequences: |r| ≤ 1 is equivalent to |b·b′| ≤ 1; the two lines coincide only if b = 1/b′, that is
+      r² = 1; if r = 0 they are the horizontal line y = ȳ and the vertical line x = x̄ (perpendicular); the smaller |r|, the wider the angle between them. Moreover, the residual sum of squares of the first line is
+      (1 − r²)Σ(y<sub>i</sub> − ȳ)², so r² is the fraction of the variance of y explained by the line. With standardized variables the slope of the regression line is exactly r (“regression towards the mean”).</p>
+  </div>
+
+  <h2>4. Compute it on a dataset</h2>
+  <div class="card">
+    <p class="mut">One point per line, “x,y”. The first three examples are simulated; the four Anscombe datasets are the classic example of different data with practically the same r and the same lines.</p>
+    <div class="row">
+      <label>Example
+        <select id="ds">
+          <option value="linear">Linear relation with noise (simulated)</option>
+          <option value="independent">Independent x and y (simulated)</option>
+          <option value="quadratic">y = x² on [−1, 1] (dependent but uncorrelated)</option>
+          <option value="anscombe1">Anscombe I</option>
+          <option value="anscombe2">Anscombe II (curved)</option>
+          <option value="anscombe3">Anscombe III (one outlier)</option>
+          <option value="anscombe4">Anscombe IV (one leverage point)</option>
+          <option value="custom">Your own data (type or paste below)</option>
+        </select>
+      </label>
+      <button id="go">Compute</button><span id="status" class="mut"></span>
+    </div>
+    <textarea id="data" rows="6" spellcheck="false"></textarea>
+  </div>
+
+  <div id="out" hidden>
+    <div id="plot"></div>
+    <div class="scroll"><table id="tSum"></table></div>
+    <h3>The two regression lines</h3>
+    <div class="scroll"><table id="tLines"></table></div>
+    <h3>Verification</h3>
+    <div class="scroll"><table id="tCheck"></table></div>
+    <p class="mut">The differences are of the order of the floating-point rounding error (~10<sup>−16</sup>).</p>
+    <div class="card" id="verdict"></div>
+  </div>
+
+  <h2>5. Independence implies uncorrelation</h2>
+  <div class="card">
+    <p><b>Claim.</b> If X and Y are independent and have finite variances, then Cov(X, Y) = 0, hence ρ = 0 (when σ<sub>X</sub>, σ<sub>Y</sub> &gt; 0).</p>
+    <p><b>Proof.</b> Cov(X, Y) = E[XY] − E[X]E[Y], so it is enough to show E[XY] = E[X]E[Y]. By independence the joint density factorizes, f(x, y) = f<sub>X</sub>(x)f<sub>Y</sub>(y) (in the discrete case the joint pmf is p(x, y) = p<sub>X</sub>(x)p<sub>Y</sub>(y)). Then</p>
+<pre>E[XY] = ∬ x y f_X(x) f_Y(y) dx dy = ( ∫ x f_X(x) dx ) ( ∫ y f_Y(y) dy ) = E[X] E[Y]
+(discrete case: Σ_x Σ_y x y p_X(x) p_Y(y) = (Σ_x x p_X(x)) (Σ_y y p_Y(y)) = E[X] E[Y])</pre>
+    <p>The exchange of integrals (Fubini) is legitimate because E|XY| = E|X|·E|Y| &lt; ∞ (finite variances imply finite means). Hence Cov(X, Y) = E[X]E[Y] − E[X]E[Y] = 0. ∎
+      Equivalently, E[(X − E X)(Y − E Y)] = E[X − E X]·E[Y − E Y] = 0·0.</p>
+    <p><b>The converse is false.</b> Let X be uniform on {−1, 0, 1} and Y = X². Then E[X] = 0 and E[XY] = E[X³] = 0, so Cov(X, Y) = 0 and X, Y are uncorrelated; yet Y is a function of X and they are not independent
+      (P(X = 0, Y = 0) = 1/3 ≠ P(X = 0)P(Y = 0) = 1/9). The dataset “y = x²” above shows this: r ≈ 0 (not exactly 0 because of the finite sample), with perfect dependence. The converse holds for jointly normal variables:
+      for them uncorrelated ⇔ independent. For independent samples the sample correlation is not exactly 0 either: it fluctuates around 0 with a standard deviation of about 1/√n (see the “independent” example).</p>
+    <p><b>Correlation is not causation.</b> A large |r| tells us that a linear relation describes the data, not that x causes y: it can come from y causing x, from a common cause, or from chance. Also, regressing y on x or x on y gives two different lines because the question asked is different (predicting y from x versus x from y), not because one variable “causes” the other.</p>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
