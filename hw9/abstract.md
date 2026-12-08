@@ -1,0 +1,3 @@
+Exercise 1. Simulate a Poisson process with rate λ. Determine the empirical distributions of the arrival times and interarrival times, compare them with the corresponding theoretical distributions, and prove the theoretical results.
+
+Exercise 2. Perform the regression exercise using a parabola instead of a straight line. Discuss the coefficient of determination (R²), highlighting the differences from the linear case and examining whether, and under what conditions, it coincides with the square of the Pearson correlation coefficient. 1.B Prove the Cauchy–Schwarz inequality ∣x⋅y∣≤∥x∥∥y∥, useful for the normalization of  𝑟 , and optionally its generalization, Hölder's inequality

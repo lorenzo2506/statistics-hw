@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Homework 9 – Poisson process; parabolic regression; Cauchy–Schwarz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Homework 9 – Poisson process, parabolic regression, Cauchy–Schwarz and Hölder</h1>
+
+  <!-- ===================== EXERCISE 1 ===================== -->
+  <h2>Exercise 1 – The Poisson process</h2>
+  <div class="card">
+    <p><b>Definition.</b> A Poisson process with rate λ is a counting process N(t) (number of arrivals in [0, t]) with N(0) = 0, independent increments, and N(t + s) − N(s) ~ Poisson(λt). Equivalently, the arrival times
+      S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub> are the partial sums of i.i.d. interarrival times T<sub>i</sub> ~ Exp(λ). The simulation uses the second description: T = −ln(U)/λ with U uniform on (0,1) (inverse-transform method).</p>
+  </div>
+
+  <h3>1.1 Simulation</h3>
+  <div class="card">
+    <div class="row">
+      <label>rate λ <input id="lambda" type="number" min="0.1" max="20" step="0.1" value="2" style="width:70px"></label>
+      <label>horizon T <input id="T" type="number" min="1" max="200" value="10" style="width:70px"></label>
+      <label>runs m <input id="m" type="number" min="200" max="10000" value="2000" style="width:80px"></label>
+      <label>seed <input id="seed" type="number" value="7" style="width:80px"></label>
+      <button id="runP">Simulate</button>
+    </div>
+    <p class="mut">In each run the process is generated until time T (and until at least 20 arrivals). For the interarrival times we keep the first 20 gaps of every run, which are exactly i.i.d. (using only the gaps that end before T would bias them).</p>
+    <div id="pathsP"></div>
+  </div>
+
+  <h3>1.2 Interarrival times against Exp(λ)</h3>
+  <div class="scroll"><table id="tGap"></table></div>
+  <div class="grid" id="hGap"></div>
+  <p class="mut" id="nGap"></p>
+
+  <h3>1.3 Arrival times against Erlang (Gamma) distributions</h3>
+  <div class="scroll"><table id="tArr"></table></div>
+  <div class="grid" id="hArr"></div>
+
+  <h3>1.4 Number of arrivals in [0, T] against Poisson(λT)</h3>
+  <div class="scroll"><table id="tCnt"></table></div>
+  <div id="cnt"></div>
+  <p class="mut">Kolmogorov–Smirnov distances below the noise level 1.36/√N mean that the empirical and theoretical distributions are indistinguishable with this sample size.</p>
+
+  <h3>1.5 Proofs of the theoretical results</h3>
+  <div class="card">
+    <p><b>Theorem 1 (interarrival times).</b> T<sub>1</sub>, T<sub>2</sub>, … are i.i.d. Exp(λ).</p>
+    <p><i>Proof.</i> The first arrival is after t exactly when there is no arrival in [0, t]: {T<sub>1</sub> &gt; t} = {N(t) = 0}, so P(T<sub>1</sub> &gt; t) = e<sup>−λt</sup>(λt)<sup>0</sup>/0! = e<sup>−λt</sup>, that is, T<sub>1</sub> ~ Exp(λ).
+      For T<sub>2</sub>: given T<sub>1</sub> = s, T<sub>2</sub> &gt; t means no arrivals in (s, s + t], so P(T<sub>2</sub> &gt; t | T<sub>1</sub> = s) = P(N(s+t) − N(s) = 0 | T<sub>1</sub> = s) = P(N(s+t) − N(s) = 0) = e<sup>−λt</sup>.
+      The conditioning can be dropped because the event {T<sub>1</sub> = s} depends only on the process on [0, s], which is independent of the increment on (s, s+t] (independent increments), and the increment has the Poisson(λt) law (stationarity).
+      The result does not depend on s: T<sub>2</sub> is independent of T<sub>1</sub> and is Exp(λ). Repeating the argument at S<sub>n−1</sub> (a time determined by the past) gives the claim by induction. ∎</p>
+    <p><b>Memorylessness.</b> For T ~ Exp(λ): P(T &gt; s + t | T &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> = P(T &gt; t). Conversely, a positive monotone g with g(s + t) = g(s)g(t) must be g(t) = e<sup>−λt</sup>, so the exponential is the only continuous memoryless law. This is why the process “restarts” at each arrival and at any fixed time.</p>
+    <p><b>Theorem 2 (arrival times).</b> S<sub>n</sub> has the Erlang (Gamma(n, λ)) density f(t) = λ<sup>n</sup>t<sup>n−1</sup>e<sup>−λt</sup>/(n−1)!, with mean n/λ and variance n/λ².</p>
+    <p><i>Proof.</i> The n-th arrival is after t exactly when fewer than n arrivals occurred in [0, t]: {S<sub>n</sub> &gt; t} = {N(t) ≤ n − 1}. Hence P(S<sub>n</sub> &gt; t) = Σ<sub>k=0</sub><sup>n−1</sup> e<sup>−λt</sup>(λt)<sup>k</sup>/k!. Differentiating, the terms telescope:</p>
+<pre>d/dt Σ_{k=0}^{n-1} e^{-λt}(λt)^k/k! = Σ_{k=0}^{n-1} [ -λ e^{-λt}(λt)^k/k! + λ e^{-λt}(λt)^{k-1}/(k-1)! ] = -λ e^{-λt}(λt)^{n-1}/(n-1)!</pre>
+    <p>and f(t) = −d/dt P(S<sub>n</sub> &gt; t) = λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n−1)!. Mean and variance: by Theorem 1 the T<sub>i</sub> are independent, so the variances add: E[S<sub>n</sub>] = n/λ and Var(S<sub>n</sub>) = n/λ². ∎
+      (A second proof: by induction, the density of S<sub>n</sub> is the convolution of that of S<sub>n−1</sub> with λe<sup>−λt</sup>.)</p>
+    <p><b>Theorem 3 (counts).</b> From the exponential gaps one recovers N(t) ~ Poisson(λt): P(N(t) = k) = P(S<sub>k</sub> ≤ t &lt; S<sub>k+1</sub>) = F<sub>S<sub>k</sub></sub>(t) − F<sub>S<sub>k+1</sub></sub>(t) = e<sup>−λt</sup>(λt)<sup>k</sup>/k!
+      (the difference of two consecutive Erlang cdfs, by the formula in Theorem 2). Mean = variance = λt, so the dispersion index Var/mean is 1. Intuition: splitting [0, t] into m small pieces, each with probability λt/m of an arrival, N(t) ≈ Binomial(m, λt/m), and
+      C(m,k)(λt/m)<sup>k</sup>(1 − λt/m)<sup>m−k</sup> → e<sup>−λt</sup>(λt)<sup>k</sup>/k! as m → ∞. ∎</p>
+  </div>
+
+  <!-- ===================== EXERCISE 2 ===================== -->
+  <h2>Exercise 2 – Regression with a parabola and R²</h2>
+  <div class="card">
+    <p><b>Model.</b> ŷ = a + b·x + c·x², with a, b, c chosen to minimize S = Σ(y<sub>i</sub> − a − b x<sub>i</sub> − c x<sub>i</sub>²)². Setting the three partial derivatives to zero gives the normal equations (X<sup>T</sup>X)β = X<sup>T</sup>y, that is</p>
+<pre>[ n      Σx     Σx² ] [a]   [ Σy    ]
+[ Σx     Σx²    Σx³ ] [b] = [ Σxy   ]
+[ Σx²    Σx³    Σx⁴ ] [c]   [ Σx²y  ]</pre>
+    <p>solved here by Gaussian elimination (with x centred and scaled for numerical stability). Geometrically ŷ is the orthogonal projection of the vector y on the space spanned by the columns 1, x, x². The line is the same problem without the column x².</p>
+    <p><b>Coefficient of determination.</b> R² = 1 − SSE/SST = SSR/SST, with SST = Σ(y − ȳ)², SSE = Σ(y − ŷ)², SSR = Σ(ŷ − ȳ)². For a least-squares fit <i>with intercept</i>, SST = SSR + SSE and R² ∈ [0, 1] is the fraction of the variance of y explained by the model.
+      Equivalent form: <b>R² = corr(y, ŷ)²</b>.</p>
+    <p><b>Relation with Pearson’s r.</b> For the straight line ŷ is an increasing or decreasing affine function of x, so corr(y, ŷ) = ±r<sub>xy</sub> and <b>R² = r²</b> exactly. For the parabola ŷ is not affine in x, so in general R² ≠ r². Precisely (nested models):
+      <b>R²<sub>parabola</sub> = r² + (1 − r²)·r²<sub>y,x²·x</sub></b>, where r<sub>y,x²·x</sub> is the partial correlation of y and x² after removing the linear effect of x from both. Hence R²<sub>parabola</sub> ≥ r², with equality <b>if and only if</b> that partial correlation is 0,
+      i.e. the best parabola is a straight line (c = 0). When x and x² are uncorrelated (for instance x symmetric around its mean) this becomes R² = r²<sub>y,x</sub> + r²<sub>y,x²</sub>, so R² = r² exactly when y is uncorrelated with x². Example: y = x² on [−1, 1] has r = 0 but R² = 1.</p>
+    <p><b>Differences from the linear case.</b> (1) r has a sign and R² does not. (2) Adding a term can never decrease R², so a larger R² does not by itself justify the parabola: use the adjusted R² = 1 − (1 − R²)(n − 1)/(n − p − 1) (p = number of regressors) or the F test
+      F = (SSE<sub>line</sub> − SSE<sub>parabola</sub>)/(SSE<sub>parabola</sub>/(n − 3)) for the extra term (p-value from the F(1, n−3) distribution). With n = 3 points any parabola fits perfectly (R² = 1): overfitting. (3) A high R² does not prove that the model is right
+      (see Anscombe II: a line gives R² = 0.67, a parabola 1.00), and R² is not meaningful for models without intercept.</p>
+  </div>
+
+  <h3>2.1 Compute it on a dataset</h3>
+  <div class="card">
+    <p class="mut">One point per line, “x,y”. The first three examples are simulated.</p>
+    <div class="row">
+      <label>Example
+        <select id="ds2">
+          <option value="parabola">Curved data (simulated parabola with noise)</option>
+          <option value="linear">Linear data (simulated)</option>
+          <option value="symmetric">y ≈ x² on [−1, 1] (r ≈ 0)</option>
+          <option value="anscombe2">Anscombe II</option>
+          <option value="custom">Your own data</option>
+        </select>
+      </label>
+      <button id="go2">Compute</button><span id="status2" class="mut"></span>
+    </div>
+    <textarea id="data2" rows="6" spellcheck="false"></textarea>
+  </div>
+  <div id="out2" hidden>
+    <div id="plot2"></div>
+    <div class="scroll"><table id="tCoef"></table></div>
+    <h3>Checks</h3>
+    <div class="scroll"><table id="tChk"></table></div>
+    <div class="card" id="verdict2"></div>
+  </div>
+
+  <!-- ===================== EXERCISE 1.B ===================== -->
+  <h2>Exercise 1.B – Cauchy–Schwarz and Hölder inequalities</h2>
+  <div class="card">
+    <p><b>Cauchy–Schwarz.</b> For vectors x, y in ℝⁿ: |x·y| ≤ ‖x‖‖y‖, with equality iff x and y are linearly dependent.</p>
+    <p><i>Proof.</i> If y = 0 both sides are 0. Otherwise, for every real t:</p>
+<pre>0 ≤ ‖x - t y‖² = ‖x‖² - 2t (x·y) + t² ‖y‖²</pre>
+    <p>Choose t = (x·y)/‖y‖² (the value that minimizes the right side):</p>
+<pre>0 ≤ ‖x‖² - (x·y)²/‖y‖²     ⇒     (x·y)² ≤ ‖x‖² ‖y‖²     ⇒     |x·y| ≤ ‖x‖ ‖y‖</pre>
+    <p>Equality holds iff ‖x − t y‖ = 0, that is x = t y. ∎ (Equivalently: the quadratic in t is non-negative, so its discriminant 4(x·y)² − 4‖x‖²‖y‖² is ≤ 0.)
+      A second proof is Lagrange’s identity: ‖x‖²‖y‖² − (x·y)² = Σ<sub>i&lt;j</sub> (x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub>)² ≥ 0.</p>
+    <p><b>Use for the correlation coefficient.</b> Apply it to the centred vectors u<sub>i</sub> = x<sub>i</sub> − x̄ and v<sub>i</sub> = y<sub>i</sub> − ȳ: |Σu<sub>i</sub>v<sub>i</sub>| ≤ √(Σu<sub>i</sub>²)√(Σv<sub>i</sub>²), i.e. |s<sub>xy</sub>| ≤ s<sub>x</sub>s<sub>y</sub>, so
+      <b>|r| = |s<sub>xy</sub>|/(s<sub>x</sub>s<sub>y</sub>) ≤ 1</b>, and |r| = 1 iff v = t·u, that is iff all the points lie on a line. For random variables, ⟨X, Y⟩ = E[XY] is an inner product, so |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub> and |ρ| ≤ 1 in the same way.</p>
+    <p><b>Hölder (generalization).</b> Let p, q &gt; 1 with 1/p + 1/q = 1. Then Σ|x<sub>i</sub>y<sub>i</sub>| ≤ (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup>(Σ|y<sub>i</sub>|<sup>q</sup>)<sup>1/q</sup>; for p = q = 2 it is Cauchy–Schwarz.</p>
+    <p><i>Proof.</i> First <b>Young’s inequality</b>: for a, b ≥ 0, ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q. By the concavity of the logarithm, with weights 1/p and 1/q:
+      ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup> = ln(ab). Now let A = (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> and B = (Σ|y<sub>i</sub>|<sup>q</sup>)<sup>1/q</sup> (if one is 0 the claim is trivial)
+      and apply Young with a = |x<sub>i</sub>|/A, b = |y<sub>i</sub>|/B, then sum over i:</p>
+<pre>Σ |x_i y_i| / (A B) ≤ (1/p) Σ|x_i|^p / A^p + (1/q) Σ|y_i|^q / B^q = 1/p + 1/q = 1     ∎</pre>
+    <p>The same proof gives E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>. Taking Y = 1 on a probability space gives E|X| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>: convergence in L<sup>p</sup> implies convergence in L¹ (used in the homework on modes of convergence).</p>
+    <div class="row"><label>dimension <input id="dim" type="number" min="2" max="200" value="6" style="width:70px"></label><label>seed <input id="seedC" type="number" value="3" style="width:70px"></label><button id="goC">Check numerically</button></div>
+    <div class="scroll"><table id="tCS"></table></div>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
