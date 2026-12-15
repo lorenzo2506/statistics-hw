@@ -1,0 +1,3 @@
+- Modify the previous simulation to generate (1) Geometric Brownian Motion and (2) Mean-Reverting (Ornstein–Uhlenbeck) processes, and compare their trajectories.
+- Show that the Poisson distribution is the limiting distribution of the Multinomial distribution as n to infinity, while keeping lambda fixed.
+- Prove Markov's and Chebyshev's inequalities, optionally extending the argument to continuous distributions.
